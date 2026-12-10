@@ -55,6 +55,36 @@ tests/         اختبارات vitest
 
 التفاصيل الكاملة في `ARCHITECTURE.md`، والكود كامل في `SOURCE.md`.
 
+## هيكل المشروع (شجرة مفهومة)
+
+```
+index.html              النسخة المبنية الجاهزة للنشر (بتتولد من dist/index.html)
+package.json            المكتبات والأوامر
+vite.config.ts          إعداد البناء (ملف واحد inline)
+tsconfig.json           إعداد TypeScript
+src/
+  main.tsx              نقطة التشغيل
+  App.tsx               التنقل بين الصفحات السبع
+  app/store.tsx         الحالة العامة (مشاريع، أصول، إعدادات، تنبيهات)
+  core/                 الأنواع، IndexedDB، المخطط، الطابور، البرومبتات
+  providers/            Pollinations (بدون مفتاح) و Cloudflare Workers AI
+  render/               الخط الزمني، الرسم، ترميز MP4، الأغلفة، تقييم الجودة
+  ui/                   مكوّنات الواجهة المشتركة
+  features/             الاستوديو، الصور، الأغلفة، النصوص، المكتبة، النشر، الإعدادات
+  styles/app.css        التصميم (أسود ودهبي، RTL)
+tests/                  اختبارات vitest
+```
+
+## النشر
+
+```bash
+npm run build                       # يطلع dist/index.html
+cp dist/index.html index.html       # الملف اللي GitHub Pages بيقدّمه
+git add -A && git commit -m "build" && git push
+```
+
+الموقع: https://seemoova-source.github.io/rawi-studio/ — بيقدّم `index.html` من فرع `main`.
+
 ## الخصوصية
 
 مفيش سيرفر بيشوف حاجة: المشاريع والصور والفيديو متخزنة في متصفح جهازك (IndexedDB)، والطلبات بتروح مباشرة من المتصفح لمزوّد النموذج. مفيش أي بيانات دخول لأي منصة، ومفيش نشر تلقائي.

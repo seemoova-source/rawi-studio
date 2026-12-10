@@ -44,6 +44,11 @@ UI (features/*)  ->  core/*  ->  providers/*  ->  free model APIs
 
 - Single-file build. vite-plugin-singlefile inlines JS, CSS and the Arabic fonts into one
   dist/index.html, so the app can be hosted on GitHub Pages with no build step on the server.
+  The published copy lives at the repo root as index.html; `npm run build` writes dist/, and the
+  root file is that same build copied over. GitHub Pages serves the root of main.
+- Cover layout is measured, not guessed. renderPoster.ts measures the real ink box of every line
+  (actualBoundingBoxAscent/Descent) and stacks the author block, ornament, subtitle and title from
+  those numbers, so no rule can cross an Arabic descender and long titles shrink to fit.
 - Fonts bundled, not fetched. Amiri (headings) and Cairo (UI) come from @fontsource, so the look
   survives a blocked Google Fonts or an offline device. Canvas rendering waits for
   document.fonts.ready before drawing Arabic text.

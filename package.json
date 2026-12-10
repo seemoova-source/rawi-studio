@@ -1,0 +1,29 @@
+{
+  "name": "rawi-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "استوديو الروائي — مصنع محتوى خاص بحمدي خالد (صور، فيديو، نصوص، أغلفة) بنماذج مجانية",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5.2.5",
+    "@fontsource/cairo": "^5.2.5",
+    "mp4-muxer": "^5.1.5",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.2",
+    "vite-plugin-singlefile": "^2.3.0",
+    "vitest": "^3.2.4"
+  }
+}
