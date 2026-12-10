@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStudio } from '../../app/store';
 import { formatBytes } from '../../core/ids';
 import type { AssetKind } from '../../core/types';
-import { Badge, Button, Card, EmptyState, Select, Stat, downloadBlob } from '../../ui/kit';
+import { Badge, Button, Card, EmptyState, Select, Stat, downloadBlob, safeFilename } from '../../ui/kit';
 import { AssetImage, AssetVideo } from '../../ui/AssetImage';
 
 const FILTERS: { value: AssetKind | 'all'; label: string }[] = [
@@ -62,7 +62,7 @@ export function LibraryPage() {
                   {asset.kind === 'video' && asset.durationMs ? <Badge tone="gold">{Math.round(asset.durationMs / 1000)} ث</Badge> : null}
                 </div>
                 <div className="row">
-                  <Button variant="quiet" onClick={() => downloadBlob(asset.blob, asset.name.includes('.') ? asset.name : `${asset.name}.bin`)}>
+                  <Button variant="quiet" onClick={() => downloadBlob(asset.blob, safeFilename(asset.name, 'rawi-file', asset.name.includes('.') ? asset.name.split('.').pop() || 'bin' : 'bin'))}>
                     تنزيل
                   </Button>
                   <Button variant="quiet" onClick={() => remove(asset.id)}>

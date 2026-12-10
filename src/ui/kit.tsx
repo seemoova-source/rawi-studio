@@ -127,6 +127,19 @@ export function useObjectUrl(blob: Blob | undefined): string | undefined {
   return url;
 }
 
+/** Keeps a download name usable: no path/illegal characters, no bidi marks, extension kept. */
+export function safeFilename(name: string, fallback: string, extension: string): string {
+  const ext = extension.startsWith('.') ? extension : `.${extension}`;
+  const cleaned = name
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '');
+  const base = cleaned || fallback;
+  return base.toLowerCase().endsWith(ext.toLowerCase()) ? base : `${base}${ext}`;
+}
+
 export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');

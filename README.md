@@ -58,7 +58,9 @@ tests/         اختبارات vitest
 ## هيكل المشروع (شجرة مفهومة)
 
 ```
-index.html              النسخة المبنية الجاهزة للنشر (بتتولد من dist/index.html)
+index.src.html          قالب الصفحة (نقطة البناء)
+index.html              النسخة المبنية المنشورة (بتتولد من dist/index.html — متعدّلهاش بإيدك)
+scripts/                finalize-build.mjs (بيسمّي ناتج البناء index.html)
 package.json            المكتبات والأوامر
 vite.config.ts          إعداد البناء (ملف واحد inline)
 tsconfig.json           إعداد TypeScript
@@ -78,10 +80,13 @@ tests/                  اختبارات vitest
 ## النشر
 
 ```bash
-npm run build                       # يطلع dist/index.html
-cp dist/index.html index.html       # الملف اللي GitHub Pages بيقدّمه
+npm run deploy     # build + نسخ الناتج على index.html في الجذر (الأمر اللي بينشر)
 git add -A && git commit -m "build" && git push
 ```
+
+مهم: `index.html` في الجذر هو النسخة المنشورة اللي GitHub Pages بيقدّمها، والبناء بيقرأ من
+`index.src.html` (القالب). عشان كده البناء مستحيل يكتب فوق النسخة المنشورة بالغلط — لو غيّرت
+القالب غيّر `index.src.html` مش `index.html`.
 
 الموقع: https://seemoova-source.github.io/rawi-studio/ — بيقدّم `index.html` من فرع `main`.
 

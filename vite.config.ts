@@ -12,6 +12,9 @@ export default defineConfig({
   base: './',
   plugins: [react(), viteSingleFile()],
   build: {
+    // The build entry is index.src.html on purpose: index.html at the repo root is the
+    // published build that GitHub Pages serves, so the build must never read or overwrite it.
+    rollupOptions: { input: 'index.src.html' },
     target: 'es2022',
     cssCodeSplit: false,
     assetsInlineLimit: 100_000_000,

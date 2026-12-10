@@ -6,9 +6,10 @@
   "description": "استوديو الروائي — مصنع محتوى خاص بحمدي خالد (صور، فيديو، نصوص، أغلفة) بنماذج مجانية",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/finalize-build.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy": "npm run build && cp dist/index.html index.html"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.2.5",

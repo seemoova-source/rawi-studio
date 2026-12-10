@@ -6,7 +6,7 @@ import { STYLE_PRESETS, type Project, type Scene, type StyleId } from '../../cor
 import { getImageProvider } from '../../providers';
 import { pickBest, scoreImage } from '../../render/quality';
 import { renderVideo, type SceneVisual } from '../../render/video';
-import { Badge, Button, Card, Field, Progress, Range, Select, TextArea, downloadBlob, useObjectUrl } from '../../ui/kit';
+import { Badge, Button, Card, Field, Progress, Range, Select, TextArea, downloadBlob, safeFilename, useObjectUrl } from '../../ui/kit';
 import { uid } from '../../core/ids';
 import { AssetImage } from '../../ui/AssetImage';
 
@@ -329,7 +329,7 @@ export function StudioPage() {
                         صورة تانية
                       </Button>
                       {asset && (
-                        <Button variant="quiet" onClick={() => downloadBlob(asset.blob, `${scene.index + 1}-${scene.caption || 'scene'}.jpg`)}>
+                        <Button variant="quiet" onClick={() => downloadBlob(asset.blob, safeFilename(`scene-${scene.index + 1}-${scene.caption || ''}`, `scene-${scene.index + 1}`, 'jpg'))}>
                           تنزيل
                         </Button>
                       )}
@@ -361,7 +361,7 @@ export function StudioPage() {
               <div className="row" style={{ marginTop: 12 }}>
                 <Button
                   variant="primary"
-                  onClick={() => videoAsset && downloadBlob(videoAsset.blob, `${project.title || 'rawi-video'}.${videoAsset.mime.includes('mp4') ? 'mp4' : 'webm'}`)}
+                  onClick={() => videoAsset && downloadBlob(videoAsset.blob, safeFilename(project.title || '', 'rawi-video', videoAsset.mime.includes('mp4') ? 'mp4' : 'webm'))}
                 >
                   تنزيل الفيديو
                 </Button>

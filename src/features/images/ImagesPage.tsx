@@ -4,7 +4,7 @@ import { STYLE_PRESETS, type StyleId } from '../../core/types';
 import { buildImagePrompt, negativePrompt } from '../../core/prompts';
 import { runQueue } from '../../core/queue';
 import { getImageProvider } from '../../providers';
-import { Badge, Button, Card, Field, Progress, Range, Select, TextArea, downloadBlob } from '../../ui/kit';
+import { Badge, Button, Card, Field, Progress, Range, Select, TextArea, downloadBlob, safeFilename } from '../../ui/kit';
 import { AssetImage } from '../../ui/AssetImage';
 import type { Asset } from '../../core/types';
 
@@ -99,7 +99,7 @@ export function ImagesPage() {
                 <div className="media-body">
                   <span className="media-name">{asset.name}</span>
                   <div className="row">
-                    <Button variant="quiet" onClick={() => downloadBlob(asset.blob, `${asset.name}.jpg`)}>
+                    <Button variant="quiet" onClick={() => downloadBlob(asset.blob, safeFilename(asset.name, 'rawi-image', 'jpg'))}>
                       تنزيل
                     </Button>
                     <Badge tone="muted">{asset.width}×{asset.height}</Badge>
