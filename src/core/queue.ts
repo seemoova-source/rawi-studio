@@ -1,3 +1,5 @@
+import { describeProviderError } from '../providers/types';
+
 /**
  * A tiny serial queue with pacing and retry.
  *
@@ -18,6 +20,9 @@ export interface QueueHooks {
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** The free image route allows one image every 45 s per IP; a retry never comes back sooner. */
+export const RATE_LIMIT_WINDOW_MS = 46000;
+
 export interface RunOptions {
   /** Minimum gap between the end of one task and the start of the next. */
   minIntervalMs: number;
@@ -27,7 +32,7 @@ export interface RunOptions {
 }
 
 export async function runQueue<T>(tasks: QueueTask<T>[], options: RunOptions): Promise<T[]> {
-  const { minIntervalMs, maxAttempts = 3, hooks = {}, signal } = options;
+  const { minIntervalMs, maxAttempts = 4, hooks = {}, signal } = options;
   const results: T[] = [];
   let lastFinishedAt = 0;
 
@@ -48,11 +53,12 @@ export async function runQueue<T>(tasks: QueueTask<T>[], options: RunOptions): P
         break;
       } catch (error) {
         lastFinishedAt = Date.now();
-        const retryAfter = (error as { retryAfterMs?: number }).retryAfterMs;
+        const retryAfter = (error as { retryAfterMs?: number }).retryAfterMs ?? 0;
+        const rateLimited = (error as { code?: string }).code === 'rate_limited';
         const isLast = attempt === maxAttempts;
         if (isLast) throw error;
-        const waitMs = Math.max(retryAfter ?? 0, minIntervalMs);
-        hooks.onRetry?.(task.label, attempt, waitMs, (error as Error).message);
+        const waitMs = Math.max(retryAfter, minIntervalMs, rateLimited ? RATE_LIMIT_WINDOW_MS : 0);
+        hooks.onRetry?.(task.label, attempt, waitMs, describeProviderError(error));
         await sleep(waitMs);
       }
     }

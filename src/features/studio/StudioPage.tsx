@@ -3,7 +3,7 @@ import { useStudio } from '../../app/store';
 import { buildPlan } from '../../core/planner';
 import { runQueue } from '../../core/queue';
 import { STYLE_PRESETS, type Project, type Scene, type StyleId } from '../../core/types';
-import { getImageProvider } from '../../providers';
+import { generateImageWithRetry, getImageProvider } from '../../providers';
 import { pickBest, scoreImage } from '../../render/quality';
 import { renderVideo, type SceneVisual } from '../../render/video';
 import { Badge, Button, Card, Field, Progress, Range, Select, TextArea, downloadBlob, safeFilename, useObjectUrl } from '../../ui/kit';
@@ -162,8 +162,21 @@ export function StudioPage() {
   async function regenerateScene(scene: Scene) {
     const provider = getImageProvider(settings);
     updateScene(scene.id, { status: 'generating' });
+    // Reuse the generation progress bar so a rate-limit wait is visible instead of silent.
+    setGenerating(true);
+    setGenProgress({ percent: 10, note: `مشهد ${scene.index + 1}: بنولّد صورة تانية` });
     try {
-      const image = await provider.generate({ prompt: scene.prompt, width: 1080, height: 1920 });
+      const image = await generateImageWithRetry(
+        provider,
+        { prompt: scene.prompt, width: 1080, height: 1920 },
+        {
+          onWait: ({ attempt, attempts, waitMs, message }) =>
+            setGenProgress({
+              percent: genProgress.percent,
+              note: `${message} — إعادة المحاولة لوحدها بعد ${Math.round(waitMs / 1000)} ثانية (${attempt + 1} من ${attempts})`,
+            }),
+        },
+      );
       const asset = await addAsset({
         kind: 'image',
         blob: image.blob,
@@ -176,6 +189,8 @@ export function StudioPage() {
     } catch (error) {
       updateScene(scene.id, { status: 'error', error: (error as Error).message });
       notify(`تعذّر توليد المشهد: ${(error as Error).message}`, 'error');
+    } finally {
+      setGenerating(false);
     }
   }
 

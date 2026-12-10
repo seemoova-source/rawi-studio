@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useStudio } from '../../app/store';
-import { getImageProvider } from '../../providers';
-import { ProviderError } from '../../providers/types';
+import { generateImageWithRetry, getImageProvider } from '../../providers';
 import { buildImagePrompt } from '../../core/prompts';
 import { renderPoster, type PosterTemplate } from '../../render/poster';
 import { Badge, Button, Card, Field, Progress, Select, TextArea, TextInput, downloadBlob, safeFilename, useObjectUrl } from '../../ui/kit';
@@ -28,28 +27,15 @@ export function CoversPage() {
 
   const images = assets.filter((asset) => asset.kind === 'image');
 
-  /**
-   * The free image tier allows one image every 45 s per IP. A second click inside that window
-   * comes back as a rate-limit error with its own retry-after, so wait it out and try again
-   * instead of asking the user to click once more.
-   */
   async function generateBackground(prompt: string) {
     const provider = getImageProvider(settings);
-    const maxAttempts = 4;
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        return await provider.generate({ prompt, width: 1080, height: 1920 });
-      } catch (error) {
-        const retryAfterMs = error instanceof ProviderError ? error.retryAfterMs : undefined;
-        if (attempt >= maxAttempts || (!retryAfterMs && attempt > 1)) throw error;
-        // The provider's retry-after can undershoot its own 45 s window, so never come back
-        // sooner than the window itself.
-        const waitMs = Math.min(Math.max(retryAfterMs ?? 0, 46000), 90000);
-        setProgress({ percent: 20, note: `النموذج المجاني مشغول — إعادة المحاولة لوحدها بعد ${Math.round(waitMs / 1000)} ثانية` });
-        await new Promise((resolve) => window.setTimeout(resolve, waitMs));
-        setProgress({ percent: 30, note: `بنعيد المحاولة (${attempt + 1} من ${maxAttempts})` });
-      }
-    }
+    return generateImageWithRetry(provider, { prompt, width: 1080, height: 1920 }, {
+      onWait: ({ attempt, attempts, waitMs, message }) =>
+        setProgress({
+          percent: 20,
+          note: `${message} — إعادة المحاولة لوحدها بعد ${Math.round(waitMs / 1000)} ثانية (${attempt + 1} من ${attempts})`,
+        }),
+    });
   }
 
   async function loadBitmap(): Promise<ImageBitmap | null> {

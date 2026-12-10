@@ -39,3 +39,12 @@ export class ProviderError extends Error {
     this.retryAfterMs = retryAfterMs;
   }
 }
+
+/** Turns a provider failure into a short Arabic sentence a person can read in a progress note. */
+export function describeProviderError(error: unknown): string {
+  const code = (error as { code?: string }).code;
+  if (code === 'rate_limited') return 'النموذج المجاني مشغول';
+  if (code === 'network') return 'الإنترنت اتقطع';
+  if (code === 'bad_response') return 'رد غير مفهوم من المزوّد';
+  return (error as Error)?.message?.slice(0, 80) || 'حصل خطأ';
+}
