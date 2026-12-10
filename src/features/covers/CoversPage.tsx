@@ -35,14 +35,16 @@ export function CoversPage() {
    */
   async function generateBackground(prompt: string) {
     const provider = getImageProvider(settings);
-    const maxAttempts = 3;
+    const maxAttempts = 4;
     for (let attempt = 1; ; attempt += 1) {
       try {
         return await provider.generate({ prompt, width: 1080, height: 1920 });
       } catch (error) {
         const retryAfterMs = error instanceof ProviderError ? error.retryAfterMs : undefined;
         if (attempt >= maxAttempts || (!retryAfterMs && attempt > 1)) throw error;
-        const waitMs = Math.min(retryAfterMs ?? 47000, 90000);
+        // The provider's retry-after can undershoot its own 45 s window, so never come back
+        // sooner than the window itself.
+        const waitMs = Math.min(Math.max(retryAfterMs ?? 0, 46000), 90000);
         setProgress({ percent: 20, note: `النموذج المجاني مشغول — إعادة المحاولة لوحدها بعد ${Math.round(waitMs / 1000)} ثانية` });
         await new Promise((resolve) => window.setTimeout(resolve, waitMs));
         setProgress({ percent: 30, note: `بنعيد المحاولة (${attempt + 1} من ${maxAttempts})` });
